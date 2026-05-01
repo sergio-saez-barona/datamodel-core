@@ -1,6 +1,6 @@
 <?php
 /**
- * @file JsonReaderOperations.php
+ * @file JSONReaderOperations.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -10,10 +10,10 @@
  */
 namespace ECore;
 
-trait JsonReaderOperations
+trait JSONReaderOperations
 {
-    // readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass
-    public function readObject(array $inputJson, bool $strict): EClass
+    // readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass
+    public function readObject(array $inputJSON, bool $strict): EClass
     {
         // TODO: To be implemented
     }

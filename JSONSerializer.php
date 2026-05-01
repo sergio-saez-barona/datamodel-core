@@ -1,6 +1,6 @@
 <?php
 /**
- * @file JsonDeserializer.php
+ * @file JSONSerializer.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -11,13 +11,13 @@
 namespace ECore;
 
 /**
- * class JsonDeserializer extends EDeserializer is transient singleton
+ * class JSONSerializer extends ESerializer is transient singleton
  */
-class JsonDeserializer extends EDeserializer
+class JSONSerializer extends ESerializer
 {
-    use JsonDeserializerOperations;
+    use JSONSerializerOperations;
 
-    private static ?JsonDeserializer $_instance = null;
+    private static ?JSONSerializer $_instance = null;
 
 
     private function __construct()
@@ -25,10 +25,10 @@ class JsonDeserializer extends EDeserializer
         parent::__construct();
     }
 
-    public static function getInstance(): JsonDeserializer
+    public static function getInstance(): JSONSerializer
     {
         if (self::$_instance === null) {
-            self::$_instance = new JsonDeserializer();
+            self::$_instance = new JSONSerializer();
         }
         return self::$_instance;
     }

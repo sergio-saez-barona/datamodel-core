@@ -1,6 +1,6 @@
 <?php
 /**
- * @file JsonWriterOperations.php
+ * @file JSONWriterOperations.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -10,7 +10,7 @@
  */
 namespace ECore;
 
-trait JsonWriterOperations
+trait JSONWriterOperations
 {
     // writeObject (obj -> EClass) : EJSONOutput
     public function writeObject(EClass $obj): array

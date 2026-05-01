@@ -1,6 +1,6 @@
 <?php
 /**
- * @file JsonSerializerOperations.php
+ * @file JSONSerializerOperations.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -10,7 +10,7 @@
  */
 namespace ECore;
 
-trait JsonSerializerOperations
+trait JSONSerializerOperations
 {
     // write (obj -> EClass) : EString
     public function write(EClass $obj): string

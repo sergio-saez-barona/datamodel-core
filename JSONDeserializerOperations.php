@@ -1,6 +1,6 @@
 <?php
 /**
- * @file JsonDeserializerOperations.php
+ * @file JSONDeserializerOperations.php
  *
  * @author Cyber-Physical Systems Group
  * @author Research and Development Department
@@ -10,7 +10,7 @@
  */
 namespace ECore;
 
-trait JsonDeserializerOperations
+trait JSONDeserializerOperations
 {
     // read (inputString : EString, strict : EBoolean) -> EClass
     public function read(string $inputString, bool $strict): EClass
@@ -18,8 +18,8 @@ trait JsonDeserializerOperations
         // TODO: To be implemented
     }
 
-    // readObject (inputJson : EJSONInput, strict : EBoolean) -> EClass
-    public function readObject(array $inputJson, bool $strict): EClass
+    // readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass
+    public function readObject(array $inputJSON, bool $strict): EClass
     {
         // TODO: To be implemented
     }
