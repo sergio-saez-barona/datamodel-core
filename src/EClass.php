@@ -11,9 +11,9 @@
 namespace Ssaezba\DataModelCore;
 
 /**
- * class EClass is transient
+ * class EClass is transient abstract
  */
-class EClass
+abstract class EClass
 {
     private const _salt = 'EClass';
     private static $_counter = 0;
@@ -27,17 +27,13 @@ class EClass
     // eResource -> EResource is transient
     private ?EResource $_eResource = null;
 
-    protected function __construct()
+    protected function __construct(string $eType)
     {
         $hash = md5(self::$_counter . self::_salt);
         self::$_counter++;
 
         $this->setEId(substr($hash, 0, 12));
-    }
-
-    public static function create(): EClass
-    {
-        return new EClass();
+        $this->setEType($eType);
     }
 
     /**
