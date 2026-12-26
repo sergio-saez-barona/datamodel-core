@@ -21,3 +21,7 @@ composer require ssaezba/datamodel-core
 `cdml/core-types.cdml` defines the root types (`EBoolean`, `EString`, `EClass`, `EResource`, ...)
 in the CDML language, with their mapping to Ada, C++ and PHP. `cdt-datamodel-tool` uses it as
 the `ECore` package of every model, and it is found automatically when this package is installed.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
