@@ -22,6 +22,13 @@ composer require ssaezba/datamodel-core
 in the CDML language, with their mapping to Ada, C++ and PHP. `cdt-datamodel-tool` uses it as
 the `ECore` package of every model, and it is found automatically when this package is installed.
 
+## Status
+
+The JSON **serialization** (`JSONSerializer`, `JSONWriter`, `ECoreJSONWriter`) works. The JSON **deserialization**
+(`JSONDeserializer`, `JSONReader`, `ECoreJSONReader`) is not finished yet and does not work: for instance,
+`JSONDeserializerOperations::readObject()` uses an undefined variable and `ECoreJSONReader::createEObject()` calls
+the non-static `EFactoryRegistry::create()` statically.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
