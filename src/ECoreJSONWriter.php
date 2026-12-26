@@ -1,10 +1,10 @@
 <?php
 /**
- * @file ECoreJSONWriter.php
+ * This file is part of ssaezba/datamodel-core.
  *
  * @author Sergio Sáez <ssaezba@upv.edu.es>
- * @author Instituto Universitario Mixto Tecnológico de Informática
- * @author Universitat Politècnica de València
+ * @copyright 2026 Sergio Sáez
+ * @license MIT
  */
 
 namespace Ssaezba\DataModelCore;
