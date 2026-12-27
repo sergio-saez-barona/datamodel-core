@@ -24,10 +24,19 @@ the `ECore` package of every model, and it is found automatically when this pack
 
 ## Status
 
-The JSON **serialization** (`JSONSerializer`, `JSONWriter`, `ECoreJSONWriter`) works. The JSON **deserialization**
-(`JSONDeserializer`, `JSONReader`, `ECoreJSONReader`) is not finished yet and does not work: for instance,
-`JSONDeserializerOperations::readObject()` uses an undefined variable and `ECoreJSONReader::createEObject()` calls
-the non-static `EFactoryRegistry::create()` statically.
+JSON serialization (`JSONSerializer`, `JSONWriter`, `ECoreJSONWriter`) and deserialization (`JSONDeserializer`,
+`JSONReader`, `ECoreJSONReader`) both work: reading a document written by the serializer gives the same objects
+back, with their references resolved.
+
+The serialized object must be **self-contained**: every object it references has to be serialized with it. To
+serialize several related objects, wrap them in a container object (for instance, a root and an array with the
+objects it references). Both sides check this rule:
+
+- writing fails with a single error that lists every referenced object that was not written;
+- reading creates the objects in a new `EResource` (`EFactoryRegistry::getEResource()`), resolves the references
+  against it at the end, and fails with a single error that lists every missing `eId`.
+
+References to objects outside the serialized data (resolved later or on every access) are not supported yet.
 
 ## License
 
