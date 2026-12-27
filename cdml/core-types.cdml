@@ -76,7 +76,7 @@ package ECore is transient {
         eId : EString;
         eType : EString;
         eContainer -> EClass ?;
-        eResource -> EResource;
+        eResource -> EResource ?;
     }
 
     class EResource {
@@ -91,7 +91,7 @@ package ECore is transient {
     }
 
     class EFactoryRegistry is singleton {
-        eResource -> EResource; 
+        eResource -> EResource ?;
         factories -> EPackageFactory { prefix };
 
         create (eType: EString, eId: EString) -> EClass;

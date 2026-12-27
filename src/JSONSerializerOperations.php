@@ -14,7 +14,9 @@ trait JSONSerializerOperations
     // write (obj -> EClass) : EString
     public function write(EClass $obj): string
     {
+        ECoreJSONWriter::startDocument();
         $data = $this->writeObject($obj);
+        ECoreJSONWriter::checkReferences();
         $json = json_encode($data, JSON_PRETTY_PRINT);
         return $json;
     }

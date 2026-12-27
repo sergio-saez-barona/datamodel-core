@@ -112,5 +112,41 @@ trait EDeserializerOperations
         return $_reference;
     }
 
-}
 
+    /**
+     * Forgets the pending references of a previous reading
+     */
+    public function resetPendingReferences(): void
+    {
+        $this->unsetPendingRefs();
+    }
+
+    /**
+     * Checks that every pending reference points to an object that has been read: a serialized object must be
+     * self-contained
+     *
+     * @throws \RuntimeException listing all the references whose objects are not in the data
+     */
+    public function checkPendingReferences(): void
+    {
+        $eResource = EFactoryRegistry::getInstance()->getEResource();
+        $missing = [];
+        foreach ($this->getPendingRefs() as $key => $pendingRef) {
+            $values = match (true) {
+                $pendingRef instanceof SingleReference => [$pendingRef->getReferenceValue()],
+                $pendingRef instanceof ArrayReferences => $pendingRef->getArrayReferenceValues(),
+                $pendingRef instanceof MapReferences => array_values($pendingRef->getMapReferenceValues()),
+                default => [],
+            };
+            foreach ($values as $eId) {
+                if (is_null($eResource?->findInContents($eId))) {
+                    $missing[] = "'{$eId}' (in '{$key}')";
+                }
+            }
+        }
+        if (!empty($missing)) {
+            throw new \RuntimeException(count($missing) . " referenced object(s) are not in the data: " .
+                implode(', ', $missing));
+        }
+    }
+}

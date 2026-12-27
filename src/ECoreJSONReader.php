@@ -15,7 +15,7 @@ class ECoreJSONReader
     {
         $eType = self::getEString($json, 'eType', true);
         $eId = self::getEString($json, 'eId', true);
-        $obj = EFactoryRegistry::create($eType, $eId);
+        $obj = EFactoryRegistry::getInstance()->create($eType, $eId);
         $processedKeys[] = 'eType';
         $processedKeys[] = 'eId';
 

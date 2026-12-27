@@ -22,5 +22,8 @@ abstract class JSONReader extends EReader
 
     // readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract
     abstract public function readObject(array $data, JSONDeserializer $deserializer, bool $strict): EClass;
+
+    // resolveReferences (obj -> EClass, eResource -> EResource, deserializer -> JSONDeserializer) is abstract
+    abstract public function resolveReferences(EClass $obj, EResource $eResource, JSONDeserializer $deserializer): void;
 }
 

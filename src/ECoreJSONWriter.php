@@ -11,11 +11,42 @@ namespace Ssaezba\DataModelCore;
 
 class ECoreJSONWriter
 {
+    /** @var array<string, true> eIds of the objects written in the current document */
+    private static array $writtenObjects = [];
+    /** @var array<string, string> eIds of the referenced objects, with the field of the first reference */
+    private static array $referencedObjects = [];
+
+    /**
+     * Starts a new document: the references are checked at its end with checkReferences()
+     */
+    public static function startDocument(): void
+    {
+        self::$writtenObjects = [];
+        self::$referencedObjects = [];
+    }
+
+    /**
+     * A serialized object must be self-contained: every referenced object has to be written in the same
+     * document (e.g. by a wrapper object that contains them)
+     *
+     * @throws \RuntimeException listing the referenced objects that have not been written
+     */
+    public static function checkReferences(): void
+    {
+        $missing = array_diff_key(self::$referencedObjects, self::$writtenObjects);
+        if (!empty($missing)) {
+            $list = implode(', ', array_map(fn($eId, $field) => "'{$eId}' (in '{$field}')", array_keys($missing), $missing));
+            throw new \RuntimeException(count($missing) . " referenced object(s) are not in the serialized data: {$list}. " .
+                "Serialize an object that contains them too");
+        }
+    }
+
     public static function insertEClassFields(
         EClass $obj, array &$json, JSONSerializer $serializer): void
     {
         $json['eType'] = $obj->getEType();
         $json['eId'] = $obj->getEId();
+        self::$writtenObjects[$obj->getEId()] = true;
     }
 
     public static function putEBoolean(array & $json, string $field, bool $value): void
@@ -141,11 +172,15 @@ class ECoreJSONWriter
     public static function addEReference(array & $json, EClass $reference): void
     {
         $json[] = $reference->getEId();
+        self::$referencedObjects[$reference->getEId()] ??= 'a list';
     }
 
     public static function putEReference(array & $json, string $field, ?EClass $reference): void
     {
         $json[$field] = $reference?->getEId();
+        if (!is_null($reference)) {
+            self::$referencedObjects[$reference->getEId()] ??= $field;
+        }
     }
 
     public static function addEObject(array & $json, EClass $object, JSONSerializer $serializer): void

@@ -25,7 +25,7 @@ trait EFactoryRegistryOperations
 
         if ($this->getEResource() === null) {
             // If no eResource is set, create a new one and set it
-            $eResource = new EResource();
+            $eResource = EResource::create();
             $this->setEResource($eResource);
         }
 

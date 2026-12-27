@@ -38,7 +38,7 @@ class EFactoryRegistry
     /**
      * Returns reference #_eResource
      */
-    public final function getEResource(): EResource
+    public final function getEResource(): ?EResource
     {
         return $this->_eResource;
     }
@@ -46,7 +46,7 @@ class EFactoryRegistry
     /**
      * Sets reference #_eResource
      */
-    public final function setEResource(EResource $eResource): void
+    public final function setEResource(?EResource $eResource): void
     {
         $this->_eResource = $eResource;
     }
