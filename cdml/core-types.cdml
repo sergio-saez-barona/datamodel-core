@@ -151,12 +151,14 @@ package ECore is transient {
     // JSON support
 
     type EJSONInput {
-        in "c++" as "ecore::JSONInput" is reference requires "ECoreJSONReader.hpp";
+        in "ada" as "GNATCOLL.JSON.JSON_Value" requires "GNATCOLL.JSON";
+        in "c++" as "nlohmann::json" is reference requires "nlohmann/json.hpp";
         in "php" as "array";
     }
 
     type EJSONOutput {
-        in "c++" as "ecore::JSONOutput" is reference requires "ECoreJSONWriter.hpp";
+        in "ada" as "GNATCOLL.JSON.JSON_Value" requires "GNATCOLL.JSON";
+        in "c++" as "nlohmann::json" is reference requires "nlohmann/json.hpp";
         in "php" as "array";
     }
 
