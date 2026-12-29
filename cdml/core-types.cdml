@@ -152,13 +152,13 @@ package ECore is transient {
 
     type EJSONInput {
         in "ada" as "GNATCOLL.JSON.JSON_Value" requires "GNATCOLL.JSON";
-        in "c++" as "nlohmann::json" is reference requires "nlohmann/json.hpp";
+        in "c++" as "nlohmann::ordered_json" is reference requires "nlohmann/json.hpp";
         in "php" as "array";
     }
 
     type EJSONOutput {
         in "ada" as "GNATCOLL.JSON.JSON_Value" requires "GNATCOLL.JSON";
-        in "c++" as "nlohmann::json" is reference requires "nlohmann/json.hpp";
+        in "c++" as "nlohmann::ordered_json" is reference requires "nlohmann/json.hpp";
         in "php" as "array";
     }
 
@@ -168,6 +168,7 @@ package ECore is transient {
 
     class JSONReader extends EReader is abstract {
         readObject (data : EJSONInput, deserializer -> JSONDeserializer, strict : EBoolean) -> EClass is abstract;
+        resolveReferences (obj -> EClass, eResource -> EResource, deserializer -> JSONDeserializer) is abstract;
     }
 
     class JSONSerializer extends ESerializer is singleton {
