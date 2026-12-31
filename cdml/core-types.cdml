@@ -110,7 +110,7 @@ package ECore is transient {
     class ESerializer is abstract {
         writers => EWriter { prefix };
 
-        write (obj -> EClass) : EString is abstract;
+        write (obj -> EClass, normalizeIds : EBoolean = false) : EString is abstract;
     }
 
     class EDeserializer is abstract {

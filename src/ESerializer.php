@@ -91,7 +91,7 @@ abstract class ESerializer
         $this->_writers = [];
     }
 
-    // write (obj -> EClass) : EString is abstract
-    abstract public function write(EClass $obj): string;
+    // write (obj -> EClass, normalizeIds : EBoolean = false) : EString is abstract
+    abstract public function write(EClass $obj, bool $normalizeIds = false): string;
 }
 
