@@ -16,13 +16,35 @@ class ECoreJSONWriter
     /** @var array<string, string> eIds of the referenced objects, with the field of the first reference */
     private static array $referencedObjects = [];
 
+    /** @var bool Write sequential eIds ('e1', 'e2'...) instead of the ones of the objects */
+    private static bool $normalizeIds = false;
+    /** @var array<string, string> eId of the object => eId written, when the eIds are normalized */
+    private static array $idMap = [];
+
     /**
      * Starts a new document: the references are checked at its end with checkReferences()
+     *
+     * With $normalizeIds the document has the eIds 'e1', 'e2'... in the order in which they are first written,
+     * so the same model always gives the same text (the eIds of the objects depend on how many objects were
+     * created before). The references are written with the same eIds.
      */
-    public static function startDocument(): void
+    public static function startDocument(bool $normalizeIds = false): void
     {
         self::$writtenObjects = [];
         self::$referencedObjects = [];
+        self::$normalizeIds = $normalizeIds;
+        self::$idMap = [];
+    }
+
+    /**
+     * The eId to write for an object
+     */
+    private static function outputId(EClass $obj): string
+    {
+        if (!self::$normalizeIds) {
+            return $obj->getEId();
+        }
+        return self::$idMap[$obj->getEId()] ??= 'e' . (count(self::$idMap) + 1);
     }
 
     /**
@@ -45,7 +67,7 @@ class ECoreJSONWriter
         EClass $obj, array &$json, JSONSerializer $serializer): void
     {
         $json['eType'] = $obj->getEType();
-        $json['eId'] = $obj->getEId();
+        $json['eId'] = self::outputId($obj);
         self::$writtenObjects[$obj->getEId()] = true;
     }
 
@@ -171,13 +193,13 @@ class ECoreJSONWriter
 
     public static function addEReference(array & $json, EClass $reference): void
     {
-        $json[] = $reference->getEId();
+        $json[] = self::outputId($reference);
         self::$referencedObjects[$reference->getEId()] ??= 'a list';
     }
 
     public static function putEReference(array & $json, string $field, ?EClass $reference): void
     {
-        $json[$field] = $reference?->getEId();
+        $json[$field] = is_null($reference) ? null : self::outputId($reference);
         if (!is_null($reference)) {
             self::$referencedObjects[$reference->getEId()] ??= $field;
         }

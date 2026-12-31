@@ -36,6 +36,11 @@ objects it references). Both sides check this rule:
 - reading creates the objects in a new `EResource` (`EFactoryRegistry::getEResource()`), resolves the references
   against it at the end, and fails with a single error that lists every missing `eId`.
 
+The `eId` of an object depends on how many objects were created before it in the process, so the same model can give
+different text. `JSONSerializer::getInstance()->write($obj, true)` writes sequential eIds (`e1`, `e2`... in the order
+in which they are first written, references included): the same model always gives the same text, which is what
+reference files of tests need. Reading that document and writing it again gives the same text.
+
 References to objects outside the serialized data (resolved later or on every access) are not supported yet.
 
 ## License

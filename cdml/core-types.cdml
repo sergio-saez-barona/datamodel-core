@@ -175,7 +175,7 @@ package ECore is transient {
 
     class JSONSerializer extends ESerializer is singleton {
 
-        write (obj -> EClass) : EString;
+        write (obj -> EClass, normalizeIds : EBoolean = false) : EString;
         writeObject (obj -> EClass) : EJSONOutput;
     }
 

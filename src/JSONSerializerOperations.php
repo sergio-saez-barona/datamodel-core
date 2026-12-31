@@ -11,10 +11,10 @@ namespace Ssaezba\DataModelCore;
 
 trait JSONSerializerOperations
 {
-    // write (obj -> EClass) : EString
-    public function write(EClass $obj): string
+    // write (obj -> EClass, normalizeIds : EBoolean = false) : EString
+    public function write(EClass $obj, bool $normalizeIds = false): string
     {
-        ECoreJSONWriter::startDocument();
+        ECoreJSONWriter::startDocument($normalizeIds);
         $data = $this->writeObject($obj);
         ECoreJSONWriter::checkReferences();
         $json = json_encode($data, JSON_PRETTY_PRINT);
