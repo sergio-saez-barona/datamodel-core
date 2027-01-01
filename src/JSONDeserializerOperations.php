@@ -11,28 +11,56 @@ namespace Ssaezba\DataModelCore;
 
 trait JSONDeserializerOperations
 {
-    // read (inputString : EString, strict : EBoolean) -> EClass
-    public function read(string $inputString, bool $strict): EClass
+    // read (inputString : EString, strict : EBoolean, uri : EString = "") -> EClass
+    public function read(string $inputString, bool $strict, string $uri = ''): EClass
+    {
+        // The objects that are read are added to a new resource (see EFactoryRegistry::create())
+        $eResource = EResource::create();
+        try {
+            return $this->readInto($inputString, $eResource, $strict, $uri);
+        } finally {
+            EFactoryRegistry::getInstance()->setEResource($eResource);
+        }
+    }
+
+    // readInto (inputString : EString, eResource -> EResource, strict : EBoolean, uri : EString = "") -> EClass
+    public function readInto(string $inputString, EResource $eResource, bool $strict, string $uri = ''): EClass
     {
         $data = json_decode($inputString, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \RuntimeException("Invalid JSON input: " . json_last_error_msg());
         }
-
-        // The objects that are read are added to a new resource (see EFactoryRegistry::create())
         $registry = EFactoryRegistry::getInstance();
-        $registry->setEResource(EResource::create());
-        $this->resetPendingReferences();
-        // First pass: create objects without resolving references
-        $obj = $this->readObject($data, $strict);
-        // All the referenced objects must have been read
-        $this->checkPendingReferences();
-        // Second pass: resolve the references of every object that has been read
-        foreach ($registry->getEResource()->getContents() as $content) {
-            $this->resolveObjectReferences($content);
+        $previousResource = $registry->getEResource();
+        $previousURI = $eResource->getURI();
+        $previousContents = $eResource->getContents();
+        $registry->setEResource($eResource);
+        if ($uri !== '') {
+            $eResource->setURI($uri);
         }
-
-        return $obj;
+        ECoreJSONReader::setRejectDuplicates(true);
+        try {
+            $this->resetPendingReferences();
+            // First pass: create objects without resolving references
+            $obj = $this->readObject($data, $strict);
+            // All the referenced objects must have been read
+            $this->checkPendingReferences();
+            // Second pass: resolve the references of the objects that have been read (not the ones already in the resource)
+            foreach (array_diff_key($eResource->getContents(), $previousContents) as $content) {
+                $this->resolveObjectReferences($content);
+            }
+            return $obj;
+        } catch (\Throwable $e) {
+            // The resource stays as it was
+            foreach (array_keys(array_diff_key($eResource->getContents(), $previousContents)) as $key) {
+                $eResource->removeFromContents((string)$key);
+            }
+            $eResource->setURI($previousURI);
+            throw $e;
+        } finally {
+            ECoreJSONReader::setRejectDuplicates(false);
+            $registry->setEResource($previousResource);
+        }
     }
 
     // readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass

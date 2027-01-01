@@ -16,10 +16,22 @@
   "require": {
     "php": ">=8.2"
   },
+  "require-dev": {
+    "phpunit/phpunit": "^13.4"
+  },
   "autoload": {
     "psr-4": {
       "Ssaezba\\DataModelCore\\": "src"
     }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Ssaezba\\DataModelCore\\Tests\\": "tests",
+      "Test\\Kinds\\": "tests/Fixtures/Kinds"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,

@@ -11,10 +11,21 @@ namespace Ssaezba\DataModelCore;
 
 class ECoreJSONReader
 {
+    /** @var bool An object whose eId is already in the resource is an error (reading into an existing resource) */
+    private static bool $rejectDuplicates = false;
+
+    public static function setRejectDuplicates(bool $rejectDuplicates): void
+    {
+        self::$rejectDuplicates = $rejectDuplicates;
+    }
+
     public static function createEObject(array $json, array & $processedKeys): EClass
     {
         $eType = self::getEString($json, 'eType', true);
         $eId = self::getEString($json, 'eId', true);
+        if (self::$rejectDuplicates && EFactoryRegistry::getInstance()->getEResource()?->findInContents($eId) !== null) {
+            throw new \RuntimeException("Duplicate eId '{$eId}' in the resource");
+        }
         $obj = EFactoryRegistry::getInstance()->create($eType, $eId);
         $processedKeys[] = 'eType';
         $processedKeys[] = 'eId';
@@ -154,5 +165,15 @@ class ECoreJSONReader
         return ""; // default value for EString
     }
     
-}
 
+    /**
+     * The value of a reference that is not resolved while reading (lazy, volatile or remote): an eId or a URI
+     */
+    public static function getReferenceValue(mixed $value, string $field): string
+    {
+        if (!is_string($value) || $value === '') {
+            throw new \RuntimeException("Invalid reference value in '{$field}': string expected");
+        }
+        return $value;
+    }
+}

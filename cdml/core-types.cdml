@@ -72,6 +72,12 @@ package ECore is transient {
         in "php" as "string" = "";
     }
 
+    enum EReferenceResolution {
+        "immediate",
+        "volatile",
+        "lazy",
+        "remote"
+    }
     class EClass is abstract {
         eId : EString;
         eType : EString;
@@ -82,7 +88,37 @@ package ECore is transient {
     class EResource {
         URI : EString;
         contents => eResource : EClass { eId };
+        remoteReferences -> RemoteReferences ? is private;
         // resourceSet -> eResources : EResourceSet;
+        // Resolution of the references with a resolution kind (lazy, volatile, remote)
+        resolve (owner -> EClass, reference : EString, kind : EReferenceResolution) -> EClass is static;
+        resolveAll (owner -> EClass, references : EString {}, kind : EReferenceResolution) -> EClass {} is static;
+        refresh (owner -> EClass, reference : EString) -> EClass is static;
+        refreshAll (owner -> EClass, references : EString {}) -> EClass {} is static;
+        uriOf (owner -> EClass, target -> EClass) : EString is static;
+        // Remote resources
+        getRemote () -> RemoteReferences;
+        fetch (uri : EString) -> EClass;
+        refreshRemote (uri : EString) -> EClass;
+        getRemoteURI (obj -> EClass) : EString;
+        addToRemoteResolvers (resolver -> RemoteResolver, scheme : EString);
+    }
+    class RemoteResolver is abstract {
+        resolve (uri : EString) -> EClass is abstract;
+    }
+    class JSONFileResolver extends RemoteResolver {
+        strict : EBoolean = true;
+        resolve (uri : EString) -> EClass;
+    }
+    class RemoteReferences {
+        resolvers -> RemoteResolver { } is private;
+        objects -> EClass { } is private;
+        eResource -> EResource ?;
+        addResolver (resolver -> RemoteResolver, scheme : EString);
+        fetch (uri : EString) -> EClass;
+        refresh (uri : EString) -> EClass;
+        getRemoteURI (obj -> EClass) : EString;
+        resolveURI (reference : EString) : EString;
     }
 
     class EPackageFactory is abstract {
@@ -181,7 +217,8 @@ package ECore is transient {
 
     class JSONDeserializer extends EDeserializer is singleton {
 
-        read (inputString : EString, strict : EBoolean) -> EClass;
+        read (inputString : EString, strict : EBoolean, uri : EString = "") -> EClass;
+        readInto (inputString : EString, eResource -> EResource, strict : EBoolean, uri : EString = "") -> EClass;
         readObject (inputJSON : EJSONInput, strict : EBoolean) -> EClass;
         resolveObjectReferences(obj -> EClass);
     }

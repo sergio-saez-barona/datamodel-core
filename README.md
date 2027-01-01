@@ -41,7 +41,28 @@ different text. `JSONSerializer::getInstance()->write($obj, true)` writes sequen
 in which they are first written, references included): the same model always gives the same text, which is what
 reference files of tests need. Reading that document and writing it again gives the same text.
 
-References to objects outside the serialized data (resolved later or on every access) are not supported yet.
+### References with a resolution kind
+A reference that the model declares `is lazy`, `is volatile` or `is remote` is exempt from that rule. Its serialized value
+is still an identifier (a string, or a list or map of strings), but the reader keeps it as a string in the object
+(`setXRef()`, `addToXRef()`) instead of resolving it, and the writer writes it without resolving anything. The object
+resolves it when it is accessed, against its `EResource`:
+
+- **lazy**: the first access looks for the `eId` in the `EResource` of the object and keeps the result. Read the
+  documents in any order with `JSONDeserializer::readInto($json, $eResource, $strict)`, which adds the objects to an
+  existing `EResource`; a reference that cannot be resolved throws `ReferenceResolutionException`.
+- **volatile**: every access looks for the `eId` again (for simulations, where the objects are replaced).
+- **remote**: the identifier is a URI. The `EResource` obtains the object with the `RemoteResolver` registered for the
+  scheme of the URI (`$eResource->addToRemoteResolvers($resolver, 'file')`), on the first access or before with
+  `$eResource->fetch($uri)`, and keeps it in a cache by URI. `refreshX()` of the reference (and
+  `$eResource->refreshRemote($uri)`) loads it again. A relative URI is resolved against `$eResource->getURI()`, which
+  `readInto()`/`read()` set with their optional `$uri` parameter.
+
+This package has no HTTP or RDF code: `RemoteResolver` is the extension point. `JSONFileResolver` reads JSON documents
+from `file://` URIs (`file:///dir/doc.json`, or `file:///dir/doc.json#eId` for an object of the document that is not
+its root).
+## Tests
+`composer install && vendor/bin/phpunit`. The tests use the PHP code in `tests/Fixtures/Kinds`, generated from
+`tests/Fixtures/kinds.cdml` with `cdt-datamodel-tool` (the command is in the file).
 
 ## License
 

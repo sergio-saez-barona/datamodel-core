@@ -1,0 +1,39 @@
+// Model of the tests of the reference resolution kinds (lazy, volatile, remote).
+// The PHP code in tests/Fixtures/Kinds is generated with cdt-datamodel-tool (ssaezba/datamodel-tool), from the root of the package:
+//     cdt-datamodel-tool php -s json -o tests/Fixtures/auto tests/Fixtures/kinds.cdml
+//     cp tests/Fixtures/auto/php/Test/Kinds/*.php tests/Fixtures/Kinds/ && rm -rf tests/Fixtures/auto
+package Test.Kinds {
+    class Product {
+        name : EString;
+    }
+    class Library {
+        products => Product { name };
+    }
+    class Catalog {
+        name : EString;
+        lazyOne -> Product ? is lazy;
+        volatileOne -> Product ? is volatile;
+        remoteOne -> Product ? is remote;
+        lazyList -> Product [] is lazy;
+        volatileList -> Product [] is volatile;
+        remoteList -> Product [] is remote;
+        lazyMap -> Product { name } is lazy;
+        volatileMap -> Product { name } is volatile;
+        remoteMap -> Product { name } is remote;
+        normal -> Product ?;
+    }
+    class LazyItem {
+        box ->> lazyContent : Box ? is lazy;
+    }
+    class VolatileItem {
+        box ->> volatileContent : Box ? is volatile;
+    }
+    class RemoteItem {
+        box ->> remoteContent : Box ? is remote;
+    }
+    class Box {
+        lazyContent -> box : LazyItem ?;
+        volatileContent -> box : VolatileItem ?;
+        remoteContent -> box : RemoteItem ?;
+    }
+}

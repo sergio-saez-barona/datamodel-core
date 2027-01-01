@@ -233,5 +233,33 @@ class ECoreJSONWriter
     {
         $json[$field] = $value;
     }
-}
 
+    /**
+     * A reference that is not resolved while writing (lazy, volatile or remote): its eId or URI is written as it is,
+     * and the object does not have to be in the document
+     */
+    public static function putDeferredReference(array & $json, string $field, ?string $reference): void
+    {
+        $json[$field] = $reference;
+    }
+
+    /**
+     * A list of deferred references (the eIds or URIs to write)
+     *
+     * @param string[] $references
+     */
+    public static function putDeferredReferences(array & $json, string $field, array $references): void
+    {
+        $json[$field] = array_values($references);
+    }
+
+    /**
+     * A map of deferred references (the keys are kept)
+     *
+     * @param string[] $references
+     */
+    public static function putDeferredReferenceMap(array & $json, string $field, array $references): void
+    {
+        $json[$field] = $references;
+    }
+}

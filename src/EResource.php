@@ -14,10 +14,14 @@ namespace Ssaezba\DataModelCore;
  */
 class EResource
 {
+    use EResourceOperations;
+
     // URI : EString is transient
     private string $_uRI = '';
     // contents => eResource : EClass { eId } is transient
     private array $_contents = [];
+    // remoteReferences -> RemoteReferences ? is private transient
+    private ?RemoteReferences $_remoteReferences = null;
 
     protected function __construct()
     {
@@ -40,6 +44,8 @@ class EResource
         }
         $this->_contents = [];
 
+        // Release normal references
+        $this->_remoteReferences = null;
     }
 
     /**
@@ -126,6 +132,31 @@ class EResource
         }
         $this->_contents = [];
     }
+
+    /**
+     * Returns reference #_remoteReferences
+     */
+    private function getRemoteReferences(): ?RemoteReferences
+    {
+        return $this->_remoteReferences;
+    }
+
+    /**
+     * Sets reference #_remoteReferences
+     */
+    private function setRemoteReferences(?RemoteReferences $remoteReferences): void
+    {
+        $this->_remoteReferences = $remoteReferences;
+    }
+
+    /**
+     * Unsets reference #_remoteReferences
+     */
+    private function unsetRemoteReferences(): void
+    {
+        $this->_remoteReferences = null;
+    }
+
 
 }
 
