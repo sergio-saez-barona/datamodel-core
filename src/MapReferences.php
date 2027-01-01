@@ -3,7 +3,7 @@
  * This file is part of ssaezba/datamodel-core.
  *
  * @author Sergio Sáez <ssaezba@upv.edu.es>
- * @copyright 2026 Sergio Sáez
+ * @copyright 2026-2027 Sergio Sáez
  * @license MIT
  */
 
